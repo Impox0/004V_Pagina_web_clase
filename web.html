@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Music Universe PRO</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Alpine.js -->
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <!-- AOS Animations -->
+  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+
+</head>
+<body class="bg-gray-950 text-white" x-data="musicApp()">
+
+<!-- NAVBAR -->
+<header class="p-4 bg-gray-900 sticky top-0 z-50 shadow-lg">
+  <div class="flex justify-between items-center max-w-7xl mx-auto">
+    <h1 class="text-xl font-bold text-purple-400">🎧 Music Universe PRO</h1>
+    <input type="text" placeholder="Buscar género..." x-model="search" class="px-3 py-1 rounded bg-gray-800">
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="text-center py-20 bg-gradient-to-r from-purple-800 to-black" data-aos="fade-up">
+  <h2 class="text-5xl font-bold mb-4">Explora el Universo Musical</h2>
+  <p class="text-gray-300 max-w-2xl mx-auto">Descubre géneros, estadísticas, historia y tendencias de la música global en una experiencia interactiva.</p>
+</section>
+
+<!-- GENEROS FILTRABLES -->
+<section class="py-16 max-w-7xl mx-auto px-4">
+  <h2 class="text-3xl font-bold mb-8">Géneros Musicales</h2>
+
+  <div class="grid md:grid-cols-3 gap-6">
+    <template x-for="genre in filteredGenres" :key="genre.name">
+      <div class="bg-gray-900 p-6 rounded-xl hover:scale-105 transition cursor-pointer" @click="selectGenre(genre)">
+        <h3 class="text-xl font-bold" x-text="genre.name"></h3>
+        <p class="text-gray-400" x-text="genre.desc"></p>
+      </div>
+    </template>
+  </div>
+</section>
+
+<!-- DETALLE GENERO -->
+<section class="py-16 bg-gray-900" x-show="selected">
+  <div class="max-w-5xl mx-auto text-center">
+    <h2 class="text-4xl font-bold mb-4" x-text="selected.name"></h2>
+    <p class="text-gray-300 mb-6" x-text="selected.full"></p>
+
+    <div class="grid md:grid-cols-2 gap-6 text-left">
+      <div>
+        <h3 class="font-bold mb-2">Artistas</h3>
+        <ul>
+          <template x-for="a in selected.artists">
+            <li>• <span x-text="a"></span></li>
+          </template>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="font-bold mb-2">Subgéneros</h3>
+        <ul>
+          <template x-for="s in selected.sub">
+            <li>• <span x-text="s"></span></li>
+          </template>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KPIs DASHBOARD -->
+<section class="py-16">
+  <div class="max-w-5xl mx-auto text-center">
+    <h2 class="text-3xl font-bold mb-8">KPIs de la Música</h2>
+
+    <div class="grid md:grid-cols-3 gap-6 mb-10">
+      <div class="bg-gray-900 p-6 rounded">🎧 Streams<br><span class="text-2xl">5T+</span></div>
+      <div class="bg-gray-900 p-6 rounded">💰 Industria<br><span class="text-2xl">$60B</span></div>
+      <div class="bg-gray-900 p-6 rounded">🔥 Hit Global<br><span class="text-2xl">2.7B</span></div>
+    </div>
+
+    <canvas id="chart"></canvas>
+  </div>
+</section>
+
+<!-- TOP SONGS -->
+<section class="py-16 bg-gray-900">
+  <div class="max-w-5xl mx-auto">
+    <h2 class="text-3xl font-bold mb-8">Top Canciones</h2>
+
+    <div class="space-y-4">
+      <div class="bg-gray-800 p-4 rounded">Shape of You</div>
+      <div class="bg-gray-800 p-4 rounded">Blinding Lights</div>
+      <div class="bg-gray-800 p-4 rounded">Despacito</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="text-center p-6 bg-black text-gray-500">
+  © 2026 Music Universe PRO
+</footer>
+
+<script>
+AOS.init();
+
+function musicApp(){
+  return {
+    search: '',
+    selected: null,
+    genres: [
+      {name:'Pop', desc:'Música comercial', full:'Género dominante global con estructuras simples.', artists:['Taylor Swift','Billie Eilish'], sub:['Synth-pop','Electropop']},
+      {name:'Hip-Hop', desc:'Cultura urbana', full:'Uno de los géneros más influyentes actuales.', artists:['Drake','Kendrick Lamar'], sub:['Trap','Drill']},
+      {name:'Rock', desc:'Guitarras', full:'Dominó décadas pasadas con gran impacto cultural.', artists:['Nirvana','Beatles'], sub:['Grunge','Punk']},
+      {name:'Latina', desc:'Ritmos globales', full:'Explosión global impulsada por streaming.', artists:['Bad Bunny','Karol G'], sub:['Reggaeton','Bachata']},
+      {name:'EDM', desc:'Electrónica', full:'Música de clubes y festivales.', artists:['David Guetta'], sub:['House','Techno']}
+    ],
+    get filteredGenres(){
+      return this.genres.filter(g => g.name.toLowerCase().includes(this.search.toLowerCase()))
+    },
+    selectGenre(g){ this.selected = g }
+  }
+}
+
+const ctx = document.getElementById('chart');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: ['Pop','Hip-Hop','Latina','Rock'],
+    datasets: [{ label:'Popularidad %', data:[40,25,20,15]}]
+  }
+});
+</script>
+
+</body>
+</html>
